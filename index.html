@@ -174,7 +174,29 @@ function renderTotalSummary(){
  if(lowM>=3||lowH>=3)add('全体の振り返り','直近の記録には、気分または体調が低めの日が複数あります。メモと合わせて、睡眠・仕事量・出来事などとの関係を振り返る手がかりにしてください。');
  else add('全体の振り返り','直近の記録では、気分・体調が低めの日が続いている傾向は強くありません。引き続き記録を重ねることで、長期的な変化を確認できます。');
 }
+function fillMonthSelects(){
+ const months=[...new Set(records.map(r=>r.date.slice(0,7)))].sort().reverse();
+ const current=today().slice(0,7);
+ [['monthSelect',true],['summaryMonth',false]].forEach(([id,all])=>{
+  const el=$(id);if(!el)return;
+  const previous=el.value;
+  el.innerHTML='';
+  if(all){const opt=document.createElement('option');opt.value='';opt.textContent='すべての月';el.append(opt)}
+  const choices=months.length?months:[current];
+  choices.forEach(month=>{const opt=document.createElement('option');opt.value=month;opt.textContent=month;el.append(opt)});
+  if(previous && [...el.options].some(o=>o.value===previous))el.value=previous;
+  else if(!all && choices.length)el.value=choices[0];
+ });
+}
+function statBox(value,label){
+ const box=document.createElement('div');box.className='stat';
+ const strong=document.createElement('strong');strong.textContent=String(value);
+ const span=document.createElement('span');span.textContent=label;
+ box.append(strong,span);return box;
+}
+function average(items,key){return items.length?(items.reduce((sum,r)=>sum+Number(r[key]||0),0)/items.length).toFixed(1):'—'}
 function renderAll(){const jobs=[fillMonthSelects,renderEntries,renderStats,drawChart,drawMentalChart,renderMonthlySummary,renderTotalSummary];for(const job of jobs){try{job()}catch(err){console.error('描画エラー:',job.name,err)}}}
+
 function csvEscape(v){const s=String(v??'');return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
 function exportCSV(){const header=['date','mood','health','headache','irritability','fatigue','mania1','mania2','mania3','mania4','depression1','depression2','depression3','depression4','note'];const rows=[header,...records.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(r=>[r.date,r.mood,r.health,...r.symptoms,...(r.mania||[0,0,0,0]),...(r.depression||[0,0,0,0]).slice(0,4),r.note])];const csv='\uFEFF'+rows.map(row=>row.map(csvEscape).join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='daily-condition.csv';a.click();URL.revokeObjectURL(url)}
 function parseCSV(text){text=text.replace(/^\uFEFF/,'');const rows=[];let row=[],field='',quoted=false;for(let i=0;i<text.length;i++){const ch=text[i];if(quoted){if(ch==='"'){if(text[i+1]==='"'){field+='"';i++}else quoted=false}else field+=ch}else{if(ch==='"'){if(field.length)throw Error('不正な引用符があります');quoted=true}else if(ch===','){row.push(field);field=''}else if(ch==='\n'){row.push(field);field='';if(row.some(x=>x!==''))rows.push(row);row=[]}else if(ch==='\r'){if(text[i+1]==='\n')i++;row.push(field);field='';if(row.some(x=>x!==''))rows.push(row);row=[]}else field+=ch}}if(quoted)throw Error('CSVの引用符が閉じていません');row.push(field);if(row.some(x=>x!==''))rows.push(row);return rows}
