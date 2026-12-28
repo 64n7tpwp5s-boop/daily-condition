@@ -1,214 +1,697 @@
-<!doctype html>
+
+
+<!DOCTYPE html>
+
 <html lang="ja">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#263b35">
-<link rel="manifest" href="manifest.webmanifest">
-<title>Daily Condition</title>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>READING NOTE</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{color-scheme:light;--ink:#24332e;--muted:#718078;--line:#e3e9e5;--bg:#f4f7f4;--accent:#355d4d;--soft:#e8f0eb}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.55}
-header{background:#263b35;color:white;padding:22px 18px 18px}header h1{font-size:22px;margin:0;font-weight:700}header p{margin:4px 0 0;color:#d1ddd6;font-size:12px}
-main{max-width:760px;margin:0 auto;padding:16px 14px 48px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 2px 10px #24332e08}
-h2{font-size:16px;margin:0 0 13px}.field{margin:0 0 15px}.field:last-child{margin-bottom:0}label,.field-title{display:block;font-size:13px;font-weight:650;margin-bottom:7px}
-input[type=date],select,textarea{width:100%;font:inherit;color:var(--ink);border:1px solid #d5dfd8;border-radius:10px;padding:11px;background:#fff}
-textarea{min-height:90px;resize:vertical}.rating{display:flex;gap:8px}.rating button{flex:1;border:1px solid #d5dfd8;background:white;border-radius:10px;padding:10px 0;color:var(--ink);font-size:15px}.rating button.active{background:var(--accent);color:white;border-color:var(--accent)}
-.symptoms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.symptoms button{border:1px solid #d5dfd8;background:white;border-radius:9px;padding:9px 2px;font-size:12px;color:var(--ink)}.symptoms button.active{background:var(--soft);border-color:var(--accent);font-weight:700}
-.actions{display:flex;gap:8px;flex-wrap:wrap}.primary,.secondary,.danger{border:0;border-radius:10px;padding:11px 15px;font:inherit;font-size:13px;font-weight:700}.primary{background:var(--accent);color:white;flex:1}.secondary{background:var(--soft);color:var(--ink)}.danger{background:#fff0ed;color:#a13b2d}
-.small{font-size:12px;color:var(--muted)}.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border-top:0}.entry-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.entry-date{font-weight:700}.entry p{margin:5px 0 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.entry-actions{display:flex;gap:6px}.entry-actions button{border:0;background:var(--soft);border-radius:8px;padding:6px 10px;color:var(--ink);font-size:12px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--soft);border-radius:10px;padding:10px;text-align:center}.stat strong{display:block;font-size:21px}.stat span{font-size:11px;color:var(--muted)}
-canvas{width:100%;height:190px;display:block}.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;border:1px solid var(--line);background:white;border-radius:9px;padding:8px;font-size:12px}.tabs button.active{background:var(--accent);color:white}
-.notice{font-size:12px;color:var(--muted);margin-top:9px}.checklist{display:grid;gap:10px}.check-item{border:1px solid var(--line);border-radius:10px;padding:10px}.check-item .field-title{margin-bottom:7px}.check-item .symptoms{grid-template-columns:repeat(4,1fr)}.hidden{display:none!important}
-.analysis-item{padding:12px 0;border-top:1px solid var(--line)}.analysis-item:first-child{border-top:0}.analysis-item strong{font-size:14px}.analysis-item p{margin:5px 0 0;font-size:13px;line-height:1.7}
-@media(min-width:620px){main{padding-top:22px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two .panel{margin-bottom:14px}}
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#f5f3ef;color:#333;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+
+header{background:#343b38;color:white;padding:25px 20px;text-align:center}
+
+header h1{margin:0;font-size:25px;letter-spacing:3px}
+
+header p{margin:7px 0 0;color:#d5ddd7;font-size:12px}
+
+main{max-width:760px;margin:25px auto;padding:0 15px}
+
+section{background:white;border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 2px 10px #0000000a}
+
+h2{font-size:17px;margin:0 0 16px}
+
+input,textarea,select,button{font:inherit}
+
+input,textarea,select{width:100%;padding:11px;margin:6px 0 13px;border:1px solid #ddd;border-radius:7px;background:white}
+
+textarea{min-height:110px;resize:vertical}
+
+button{border:0;border-radius:7px;padding:11px 16px;background:#465b50;color:white;cursor:pointer}
+
+button.secondary{background:#e8ece8;color:#34443a}
+
+button.danger{background:#a34c4c}
+
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.small{font-size:12px;color:#777}
+
+#message,#authMessage{padding:10px 0;color:#465b50;font-size:14px}
+
+#app,#recovery{display:none}
+
+#auth{max-width:430px;margin:30px auto}
+
+.book{display:flex;gap:15px;border-top:1px solid #eee;padding:16px 0}
+
+.book img{width:85px;height:120px;object-fit:cover;border-radius:5px;background:#eee}
+
+.book-info{flex:1;min-width:0}
+
+.book-info h3{margin:0 0 5px;font-size:17px}
+
+.book-info p{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}
+
+.book-actions{display:flex;gap:7px;margin-top:10px}
+
+.book-actions button{font-size:12px;padding:7px 10px}
+
+.count{font-size:27px;font-weight:bold;color:#465b50}
+
 </style>
+
 </head>
+
 <body>
-<header><h1>Daily Condition</h1><p>毎日の気分と体調を記録する</p></header>
+
+<header>
+
+<h1>READING NOTE</h1>
+
+<p>MY PERSONAL BOOK RECORD</p>
+
+</header>
+
 <main>
-<nav class="panel" id="mainNav" aria-label="ページ切り替え"><div class="tabs" style="margin:0">
-<button type="button" class="active" data-page="recordsPage">月別の記録</button><button type="button" data-page="monthlyPage">月間総括</button><button type="button" data-page="totalPage">累計の傾向</button>
-</div></nav>
-<div id="recordsPage" class="appPage">
-<section class="panel"><h2>記録の入力・編集</h2>
-<div class="field"><label for="date">日付</label><input id="date" type="date"></div>
-<div class="two"><div class="field"><span class="field-title">気分</span><div class="rating" id="mood"></div></div><div class="field"><span class="field-title">体調</span><div class="rating" id="health"></div></div></div>
-<div class="field"><span class="field-title">症状</span><div id="symptomRows"></div></div>
-<div class="two">
-<div class="field"><span class="field-title">躁状態チェック</span><div id="maniaRows" class="checklist"></div></div>
-<div class="field"><span class="field-title">鬱状態チェック</span><div id="depressionRows" class="checklist"></div></div>
+
+<section id="auth">
+
+<h2>ログイン・新規登録</h2>
+
+<label>メールアドレス</label>
+
+<input id="email" type="email" placeholder="メールアドレス">
+
+<label>パスワード</label>
+
+<input id="password" type="password" placeholder="パスワード（6文字以上）">
+
+<div class="actions">
+
+<button onclick="signUp()">新規登録</button>
+
+<button class="secondary" onclick="signIn()">ログイン</button>
+
 </div>
-<p class="notice">各項目は「なし・軽い・中程度・強い」で記録。診断ではなく、普段との変化を振り返るための目安です。</p>
-<div class="field"><label for="note">メモ</label><textarea id="note" placeholder="気づいたこと、出来事など"></textarea></div>
-<div class="actions"><button class="primary" id="save">記録を保存</button><button class="secondary" id="clear">入力をクリア</button></div><div class="notice" id="message" role="status"></div>
+
+<button class="secondary" style="margin-top:12px" onclick="resetPassword()">パスワードを忘れた場合</button>
+
+<div id="authMessage"></div>
+
 </section>
-<section class="panel"><h2>表示する月</h2><div class="field"><label for="monthSelect">月を選択</label><select id="monthSelect"></select></div><p class="notice">選択した月の記録だけを表示します。記録データ自体は削除されません。</p></section>
-<section class="panel"><div class="entry-head"><h2 style="margin:0">記録一覧</h2><span class="small" id="count"></span></div><div id="entries"></div></section>
+
+<section id="recovery">
+
+<h2>新しいパスワードを設定</h2>
+
+<label>新しいパスワード</label>
+
+<input id="newPassword" type="password" placeholder="6文字以上">
+
+<label>確認用パスワード</label>
+
+<input id="confirmPassword" type="password" placeholder="もう一度入力">
+
+<button onclick="updatePassword()">パスワードを変更する</button>
+
+<div id="recoveryMessage"></div>
+
+</section>
+
+<div id="app">
+
+<section>
+
+<div class="actions" style="justify-content:space-between;align-items:center">
+
+<div>
+
+<div class="small">年間読了冊数</div>
+
+<div class="count" id="annualCount">0冊</div>
+
 </div>
-<div id="monthlyPage" class="appPage hidden">
-<section class="panel"><h2>月間総括</h2><div class="field"><label for="summaryMonth">集計する月</label><select id="summaryMonth"></select></div>
-<div class="stats" id="monthlyStats"></div><div class="field" style="margin-top:16px"><h2 style="margin-bottom:8px">週ごとの平均</h2><div id="weeklySummary" class="small"></div></div>
-<div class="field"><h2 style="margin-bottom:8px">その月の記録（気分・体調）</h2><canvas id="monthChart" width="700" height="220"></canvas></div>
-<div class="field"><h2 style="margin-bottom:8px">症状の発生日数</h2><div class="stats" id="monthlySymptoms"></div></div></section>
-<section class="panel"><h2>記録の推移</h2><div class="tabs"><button data-days="7" class="active">7日</button><button data-days="30">30日</button><button data-days="90">90日</button></div><canvas id="chart" width="700" height="220" aria-label="気分と体調の推移"></canvas><div class="small">気分・体調（1〜5）</div></section>
-<section class="panel"><h2>躁・鬱状態の推移</h2><canvas id="mentalChart" width="700" height="220" aria-label="躁状態と鬱状態の平均点推移"></canvas><div class="small">各4項目の平均点（0〜3）。0は「なし」、数値が高いほどチェック項目の強さが高い状態。</div></section>
-<section class="panel"><h2>症状の集計</h2><div class="stats" id="symptomStats"></div></section>
+
+<button class="secondary" onclick="signOut()">ログアウト</button>
+
 </div>
-<div id="totalPage" class="appPage hidden">
-<section class="panel"><h2>累計の傾向</h2><div class="stats" id="totalStats"></div>
-<div class="field" style="margin-top:16px"><h2 style="margin-bottom:8px">体調の推移・自動分析</h2><div id="totalAnalysis"></div></div>
-<p class="notice">本分析は記録データに基づく参考情報であり、医療専門家による診断・医学的見解を提供するものではありません。</p>
-</section></div>
-<section class="panel"><h2>データのバックアップ</h2><div class="actions"><button class="secondary" id="export">CSVを書き出す</button><label class="secondary" style="display:inline-flex;align-items:center;cursor:pointer">CSVを読み込む<input id="import" type="file" accept=".csv,text/csv" hidden></label></div><p class="notice">記録はこのブラウザ内に保存されます。機種変更やブラウザ変更の前にCSVを書き出してください。</p></section>
+
+<label>集計する年</label>
+
+<select id="countYear" onchange="renderBooks()"></select>
+
+</section>
+
+<section>
+
+<h2 id="formTitle">本を登録する</h2>
+
+<input type="hidden" id="editId">
+
+<label>書名</label>
+
+<input id="title" placeholder="本のタイトル">
+
+<label>著者</label>
+
+<input id="author" placeholder="著者名">
+
+<label>読了日の記録方法</label>
+
+<select id="precision" onchange="changeDateInput()">
+
+<option value="date">年月日</option>
+
+<option value="month">年月まで</option>
+
+<option value="year">年だけ</option>
+
+</select>
+
+<label>読了日・出版年など</label>
+
+<input id="readDate" type="date">
+
+<label>表紙画像</label>
+
+<input id="cover" type="file" accept="image/*">
+
+<div id="coverPreview" class="small"></div>
+
+<label>感想・メモ</label>
+
+<textarea id="review" placeholder="読んだ感想や印象に残ったことなど"></textarea>
+
+<div class="actions">
+
+<button onclick="saveBook()">保存する</button>
+
+<button class="secondary" onclick="resetForm()">入力をクリア</button>
+
+</div>
+
+<div id="message"></div>
+
+</section>
+
+<section>
+
+<h2>本を検索する</h2>
+
+<input id="search" placeholder="タイトル・著者名で検索" oninput="renderBooks()">
+
+<div id="bookCount" class="small"></div>
+
+<div id="bookList"></div>
+
+</section>
+
+</div>
+
 </main>
+
 <script>
-const KEY='dailyConditionRecords';
-const symptoms=['頭痛','イライラ','疲労感'];
-const levels=['なし','軽い','中程度','強い'];
-const maniaItems=['普段より活動的で、じっとしていられない','睡眠時間が少なくても疲れを感じにくい','考えが次々浮かび、話す速度や量が増える','買い物・計画・行動などで衝動的になりやすい'];
-const depressionItems=['自己評価が低い','他人と比べてしまう','楽しむことへの関心がない','身体が重く、行動を起こすのが難しい'];
-let records=loadRecords(),mood=0,health=0,symptomValues=[0,0,0],maniaValues=[0,0,0,0],depressionValues=[0,0,0,0],chartDays=7;
+
+const SUPABASE_URL='https://qxjvkhnsozsizkyraxuv.supabase.co';
+
+const SUPABASE_KEY='sb_publishable_s1Vf2IyDoXdo9Eqd_4BlnA_fhymQQG2';
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null;
+
+let books=[];
+
 const $=id=>document.getElementById(id);
-function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
-function loadRecords(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v.filter(validRecord).map(normalizeRecord):[]}catch(e){return []}}
-function normalizeRecord(r){const oldDep=Array.isArray(r.depression)?r.depression:[];const depression=oldDep.length===4?[oldDep[3]||0,0,oldDep[1]||0,oldDep[2]||0]:[0,1,2,3].map(i=>Number.isInteger(oldDep[i])&&oldDep[i]>=0&&oldDep[i]<=3?oldDep[i]:0);const oldMania=Array.isArray(r.mania)?r.mania:[];const mania=[0,1,2,3].map(i=>Number.isInteger(oldMania[i])&&oldMania[i]>=0&&oldMania[i]<=3?oldMania[i]:0);return {...r,mania,depression}}
-function validRecord(r){return r&&typeof r.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&Number.isInteger(r.mood)&&r.mood>=1&&r.mood<=5&&Number.isInteger(r.health)&&r.health>=1&&r.health<=5&&Array.isArray(r.symptoms)&&r.symptoms.length===3&&r.symptoms.every(x=>Number.isInteger(x)&&x>=0&&x<=3)&&typeof r.note==='string'}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(records));return true}catch(e){console.error('保存エラー',e);$('message').textContent='保存できませんでした。Chromeの保存領域を確認してください。';return false}}
-function makeRating(id,type){const root=$(id);root.innerHTML='';for(let n=1;n<=5;n++){const b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',()=>{if(type==='mood')mood=n;else health=n;renderRatings()});root.append(b)}}
-function renderRatings(){[['mood',mood],['health',health]].forEach(([id,val])=>[...$(id).children].forEach((b,i)=>b.classList.toggle('active',i+1===val)))}
-function buildSymptoms(){const root=$('symptomRows');root.innerHTML='';symptoms.forEach((s,i)=>{const wrap=document.createElement('div');wrap.className='field';const label=document.createElement('div');label.className='field-title';label.textContent=s;const row=document.createElement('div');row.className='symptoms';levels.forEach((v,n)=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.addEventListener('click',()=>{symptomValues[i]=n;renderSymptoms()});row.append(b)});wrap.append(label,row);root.append(wrap)})}
-function renderSymptoms(){[...$('symptomRows').children].forEach((wrap,i)=>[...wrap.querySelectorAll('button')].forEach((b,n)=>b.classList.toggle('active',symptomValues[i]===n)))}
-function buildChecklist(id,items,type){const root=$(id);root.innerHTML='';items.forEach((label,i)=>{const wrap=document.createElement('div');wrap.className='check-item';const title=document.createElement('div');title.className='field-title';title.textContent=(i+1)+'. '+label;const row=document.createElement('div');row.className='symptoms';levels.forEach((v,n)=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.addEventListener('click',()=>{(type==='mania'?maniaValues:depressionValues)[i]=n;renderChecklist()});row.append(b)});wrap.append(title,row);root.append(wrap)})}
-function renderChecklist(){[['maniaRows',maniaValues],['depressionRows',depressionValues]].forEach(([id,vals])=>[...$(id).children].forEach((wrap,i)=>[...wrap.querySelectorAll('button')].forEach((b,n)=>b.classList.toggle('active',vals[i]===n))))}
-function resetForm(){$('date').value=today();mood=0;health=0;symptomValues=[0,0,0];maniaValues=[0,0,0,0];depressionValues=[0,0,0,0];$('note').value='';renderRatings();renderSymptoms();renderChecklist();$('message').textContent=''}
-function save(){const date=$('date').value;if(!date||!mood||!health){$('message').textContent='日付・気分・体調を入力してください。';return}const item={date,mood,health,symptoms:[...symptomValues],mania:[...maniaValues],depression:[...depressionValues],note:$('note').value};const i=records.findIndex(r=>r.date===date);if(i>=0)records[i]=item;else records.push(item);records.sort((a,b)=>b.date.localeCompare(a.date));if(!persist())return;renderAll();$('message').textContent='保存しました。'}
-function edit(date){const r=records.find(x=>x.date===date);if(!r)return;$('date').value=r.date;mood=r.mood;health=r.health;symptomValues=[...r.symptoms];maniaValues=[...(r.mania||[0,0,0,0])];depressionValues=[...(r.depression||[0,0,0,0])].slice(0,4);$('note').value=r.note;renderRatings();renderSymptoms();renderChecklist();window.scrollTo({top:0,behavior:'smooth'});$('message').textContent='編集内容を変更して「記録を保存」を押してください。'}
-function removeRecord(date){if(!confirm(date+' の記録を削除しますか？'))return;records=records.filter(r=>r.date!==date);persist();renderAll()}
-function renderEntries(){const root=$('entries');root.innerHTML='';const selected=$('monthSelect')?.value||'';const shown=records.filter(r=>!selected||r.date.slice(0,7)===selected);$('count').textContent=shown.length+'件';if(!shown.length){root.textContent='この月の記録はありません。';return}shown.forEach(r=>{const el=document.createElement('div');el.className='entry';const head=document.createElement('div');head.className='entry-head';const d=document.createElement('span');d.className='entry-date';d.textContent=r.date+'　気分 '+r.mood+'/5・体調 '+r.health+'/5';const acts=document.createElement('div');acts.className='entry-actions';const e=document.createElement('button');e.textContent='編集';e.onclick=()=>edit(r.date);const del=document.createElement('button');del.textContent='削除';del.onclick=()=>removeRecord(r.date);acts.append(e,del);head.append(d,acts);el.append(head);const active=r.symptoms.map((v,i)=>v?symptoms[i]+': '+levels[v]:'').filter(Boolean);const p=document.createElement('p');p.textContent=(active.length?active.join('・'):'症状なし')+(r.note?'\n'+r.note:'');el.append(p);root.append(el)})}
-function renderStats(){const root=$('symptomStats');root.innerHTML='';symptoms.forEach((s,i)=>{const n=records.filter(r=>r.symptoms[i]>0).length;root.append(statBox(n,s+'の日'))})}
 
-function drawSmoothLine(ctx,pts,color){
- // 実際の記録点だけを直線で結ぶ。曲線補間による架空の山谷を作らない。
- if(!pts.length)return;
- ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
- for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);
- ctx.stroke();
- pts.forEach(pt=>{ctx.beginPath();ctx.arc(pt.x,pt.y,3.2,0,Math.PI*2);ctx.fill()});
-}
-function drawChart(){
- const c=$('chart');if(!c)return;
- const rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(280,Math.floor(rect.width||700)),h=190;
- c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
- const p={l:30,r:12,t:12,b:25},cw=w-p.l-p.r,ch=h-p.t-p.b;
- ctx.font='11px sans-serif';ctx.strokeStyle='#e3e9e5';ctx.fillStyle='#718078';
- for(let n=1;n<=5;n++){const y=p.t+ch-(n-1)*ch/4;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();ctx.fillText(String(n),7,y+4)}
- const end=new Date(today()+'T00:00:00'),days=[];
- for(let i=chartDays-1;i>=0;i--){const d=new Date(end);d.setDate(d.getDate()-i);days.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)}
- const map=new Map(records.map(r=>[r.date,r]));
- [['mood','#355d4d'],['health','#d18b45']].forEach(([key,color])=>{
-  let segment=[];
-  const flush=()=>{drawSmoothLine(ctx,segment,color);segment=[]};
-  days.forEach((date,i)=>{const r=map.get(date),v=r?Number(r[key]):0;if(v>=1&&v<=5)segment.push({x:p.l+i*cw/(days.length-1),y:p.t+ch-(v-1)*ch/4});else flush()});flush();
- });
- ctx.fillStyle='#718078';ctx.font='10px sans-serif';
- [...new Set([0,Math.floor((days.length-1)/2),days.length-1])].forEach(i=>ctx.fillText(days[i].slice(5),Math.max(0,Math.min(w-34,p.l+i*cw/(days.length-1)-15)),h-5));
-}
-function mentalAverage(r,key){const vals=(r[key]||[0,0,0,0]).slice(0,4).map(Number);return vals.reduce((a,b)=>a+b,0)/4}
-function drawMentalChart(){
- try {
- const c=$('mentalChart');if(!c)return;
- const rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(280,Math.floor(rect.width||700)),h=190;
- c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
- const p={l:30,r:12,t:12,b:25},cw=w-p.l-p.r,ch=h-p.t-p.b;
- ctx.font='11px sans-serif';ctx.strokeStyle='#e3e9e5';ctx.fillStyle='#718078';
- for(let n=0;n<=3;n++){const y=p.t+ch-n*ch/3;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();ctx.fillText(String(n),10,y+4)}
- const end=new Date(today()+'T00:00:00'),days=[];
- for(let i=chartDays-1;i>=0;i--){const d=new Date(end);d.setDate(d.getDate()-i);days.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)}
- const map=new Map(records.map(r=>[r.date,r]));
- [['mania','#8b65b5'],['depression','#4d83a8']].forEach(([key,color])=>{
-  let segment=[];
-  const flush=()=>{drawSmoothLine(ctx,segment,color);segment=[]};
-  days.forEach((date,i)=>{const r=map.get(date);if(r)segment.push({x:p.l+i*cw/(days.length-1),y:p.t+ch-mentalAverage(r,key)*ch/3});else flush()});
-  flush();
- });
- ctx.fillStyle='#718078';ctx.font='10px sans-serif';
- [...new Set([0,Math.floor((days.length-1)/2),days.length-1])].forEach(i=>ctx.fillText(days[i].slice(5),Math.max(0,Math.min(w-34,p.l+i*cw/(days.length-1)-15)),h-5));
- } catch(err) { console.warn('躁・鬱グラフの描画をスキップしました',err); }
-}
-function drawMonthlySeriesChart(canvasId,items){
- const c=$(canvasId);if(!c)return;
- const rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(280,Math.floor(rect.width||700)),h=190;
- c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
- const p={l:30,r:12,t:12,b:25},cw=w-p.l-p.r,ch=h-p.t-p.b;
- ctx.font='11px sans-serif';ctx.strokeStyle='#e3e9e5';ctx.fillStyle='#718078';
- for(let n=1;n<=5;n++){const y=p.t+ch-(n-1)*ch/4;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();ctx.fillText(String(n),7,y+4)}
- [['mood','#355d4d'],['health','#d18b45']].forEach(([key,color])=>{
-  let segment=[],prevDate=null;
-  const flush=()=>{drawSmoothLine(ctx,segment,color);segment=[]};
-  items.forEach((r,i)=>{
-   if(prevDate){const prev=new Date(prevDate+'T00:00:00'),cur=new Date(r.date+'T00:00:00');if((cur-prev)/86400000>1)flush()}
-   segment.push({x:p.l+(items.length<2?cw/2:i*cw/(items.length-1)),y:p.t+ch-(Number(r[key])-1)*ch/4});
-   prevDate=r.date;
-  });
-  flush();
- });
- ctx.fillStyle='#718078';ctx.font='10px sans-serif';
- if(items.length){[...new Set([0,Math.floor((items.length-1)/2),items.length-1])].forEach(i=>ctx.fillText(items[i].date.slice(8),Math.max(0,Math.min(w-24,p.l+(items.length<2?cw/2:i*cw/(items.length-1))-8)),h-5))}
-}
-function renderMonthlySummary(){const month=$('summaryMonth')?.value||today().slice(0,7),items=records.filter(r=>r.date.slice(0,7)===month).sort((a,b)=>a.date.localeCompare(b.date));const stats=$('monthlyStats');if(stats){stats.innerHTML='';stats.append(statBox(items.length,'記録日数'),statBox(average(items,'mood'),'気分平均'),statBox(average(items,'health'),'体調平均'))}const symptomsRoot=$('monthlySymptoms');if(symptomsRoot){symptomsRoot.innerHTML='';symptoms.forEach((name,i)=>symptomsRoot.append(statBox(items.filter(r=>r.symptoms[i]>0).length,name+'の発生日数')));symptomsRoot.append(statBox(items.filter(r=>(r.mania||[]).some(v=>v>0)).length,'躁チェック該当日'),statBox(items.filter(r=>(r.depression||[]).some(v=>v>0)).length,'鬱チェック該当日'))}const weeks={};items.forEach(r=>{const wk=Math.floor((Number(r.date.slice(8,10))-1)/7)+1;(weeks[wk]??=[]).push(r)});const wr=$('weeklySummary');if(wr){wr.innerHTML='';if(!items.length)wr.textContent='この月の記録はありません。';else Object.entries(weeks).forEach(([wk,rs])=>{const line=document.createElement('div');line.style.padding='5px 0';line.textContent=`第${wk}週：気分 ${average(rs,'mood')} / 体調 ${average(rs,'health')}（${rs.length}日）`;wr.append(line)})}drawMonthlySeriesChart('monthChart',items)}
-function renderTotalSummary(){
- const stats=$('totalStats');if(stats){stats.innerHTML='';stats.append(statBox(records.length,'総記録日数'),statBox(average(records,'mood'),'累計 気分平均'),statBox(average(records,'health'),'累計 体調平均'),statBox(records.filter(r=>(r.mania||[]).some(v=>v>0)).length,'躁チェック該当日'),statBox(records.filter(r=>(r.depression||[]).some(v=>v>0)).length,'鬱チェック該当日'))}
- const root=$('totalAnalysis');if(!root)return;root.innerHTML='';
- const add=(title,body)=>{const box=document.createElement('div');box.className='analysis-item';const h=document.createElement('strong');h.textContent=title;const p=document.createElement('p');p.textContent=body;box.append(h,p);root.append(box)};
- const sorted=[...records].sort((a,b)=>a.date.localeCompare(b.date));
- if(sorted.length<7){add('記録について','傾向を判断するには、まだ記録が十分ではありません。無理のない範囲で記録を続けると、変化を比較できるようになります。');return}
- const recent=sorted.slice(-14),previous=sorted.slice(-28,-14);
- const avg=(arr,key)=>arr.length?arr.reduce((s,r)=>s+Number(r[key]),0)/arr.length:null;
- const compare=key=>{const a=avg(recent,key),b=avg(previous,key);if(b===null)return '比較できる過去の記録がまだ十分ではありません。';if(a-b>=.5)return '直近は以前の期間より平均が上がっています。';if(a-b<=-.5)return '直近は以前の期間より平均が下がっています。';return '直近と以前の期間で大きな変化は見られません。'};
- add('気分の推移',`直近${recent.length}件の平均は${avg(recent,'mood').toFixed(1)}点です。${compare('mood')}`);
- add('体調の推移',`直近${recent.length}件の平均は${avg(recent,'health').toFixed(1)}点です。${compare('health')}`);
- symptoms.forEach((name,i)=>{const now=recent.filter(r=>r.symptoms[i]>0).length,old=previous.filter(r=>r.symptoms[i]>0).length;let msg=!previous.length?'過去との比較には、もう少し記録が必要です。':now>old?'以前の期間より記録された日数が増えています。':now<old?'以前の期間より記録された日数が減っています。':'以前の期間と同じ日数です。';add(name,`直近${recent.length}件中${now}件で記録されています。${msg}`)});
- const lowM=recent.filter(r=>r.mood<=2).length,lowH=recent.filter(r=>r.health<=2).length;
- if(lowM>=3||lowH>=3)add('全体の振り返り','直近の記録には、気分または体調が低めの日が複数あります。メモと合わせて、睡眠・仕事量・出来事などとの関係を振り返る手がかりにしてください。');
- else add('全体の振り返り','直近の記録では、気分・体調が低めの日が続いている傾向は強くありません。引き続き記録を重ねることで、長期的な変化を確認できます。');
-}
-function fillMonthSelects(){
- const months=[...new Set(records.map(r=>r.date.slice(0,7)))].sort().reverse();
- const current=today().slice(0,7);
- [['monthSelect',true],['summaryMonth',false]].forEach(([id,all])=>{
-  const el=$(id);if(!el)return;
-  const previous=el.value;
-  el.innerHTML='';
-  if(all){const opt=document.createElement('option');opt.value='';opt.textContent='すべての月';el.append(opt)}
-  const choices=months.length?months:[current];
-  choices.forEach(month=>{const opt=document.createElement('option');opt.value=month;opt.textContent=month;el.append(opt)});
-  if(previous && [...el.options].some(o=>o.value===previous))el.value=previous;
-  else if(!all && choices.length)el.value=choices[0];
- });
-}
-function statBox(value,label){
- const box=document.createElement('div');box.className='stat';
- const strong=document.createElement('strong');strong.textContent=String(value);
- const span=document.createElement('span');span.textContent=label;
- box.append(strong,span);return box;
-}
-function average(items,key){return items.length?(items.reduce((sum,r)=>sum+Number(r[key]||0),0)/items.length).toFixed(1):'—'}
-function renderAll(){const jobs=[fillMonthSelects,renderEntries,renderStats,drawChart,drawMentalChart,renderMonthlySummary,renderTotalSummary];for(const job of jobs){try{job()}catch(err){console.error('描画エラー:',job.name,err)}}}
+const redirectUrl=location.origin+location.pathname;
 
-function csvEscape(v){const s=String(v??'');return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
-function exportCSV(){const header=['date','mood','health','headache','irritability','fatigue','mania1','mania2','mania3','mania4','depression1','depression2','depression3','depression4','note'];const rows=[header,...records.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(r=>[r.date,r.mood,r.health,...r.symptoms,...(r.mania||[0,0,0,0]),...(r.depression||[0,0,0,0]).slice(0,4),r.note])];const csv='\uFEFF'+rows.map(row=>row.map(csvEscape).join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='daily-condition.csv';a.click();URL.revokeObjectURL(url)}
-function parseCSV(text){text=text.replace(/^\uFEFF/,'');const rows=[];let row=[],field='',quoted=false;for(let i=0;i<text.length;i++){const ch=text[i];if(quoted){if(ch==='"'){if(text[i+1]==='"'){field+='"';i++}else quoted=false}else field+=ch}else{if(ch==='"'){if(field.length)throw Error('不正な引用符があります');quoted=true}else if(ch===','){row.push(field);field=''}else if(ch==='\n'){row.push(field);field='';if(row.some(x=>x!==''))rows.push(row);row=[]}else if(ch==='\r'){if(text[i+1]==='\n')i++;row.push(field);field='';if(row.some(x=>x!==''))rows.push(row);row=[]}else field+=ch}}if(quoted)throw Error('CSVの引用符が閉じていません');row.push(field);if(row.some(x=>x!==''))rows.push(row);return rows}
-function importCSV(file){const reader=new FileReader();reader.onload=()=>{try{const rows=parseCSV(String(reader.result));if(rows.length<2)throw Error('読み込めるデータ行がありません');const header=rows[0].map(x=>x.trim()),oldHeader=['date','mood','health','headache','irritability','fatigue','note'],legacyHeader=['date','mood','health','headache','irritability','fatigue','mania1','mania2','mania3','mania4','depression1','depression2','depression3','depression4','note'],newHeader=['date','mood','health','headache','irritability','fatigue','mania1','mania2','mania3','mania4','depression1','depression2','depression3','note'];const isOld=header.length===7&&oldHeader.every((x,i)=>header[i]===x),isLegacy=header.length===15&&legacyHeader.every((x,i)=>header[i]===x),isNew=header.length===14&&newHeader.every((x,i)=>header[i]===x);if(!isOld&&!isLegacy&&!isNew)throw Error('CSVの形式が異なります');const imported=rows.slice(1).map((r,i)=>{if(r.length!==header.length)throw Error((i+2)+'行目の列数が一致しません');const oldDep=isLegacy?r.slice(10,14).map(Number):[];const item={date:r[0],mood:Number(r[1]),health:Number(r[2]),symptoms:r.slice(3,6).map(Number),mania:(isLegacy||isNew)?r.slice(6,10).map(Number):[0,0,0,0],depression:isLegacy?[oldDep[3]||0,0,oldDep[1]||0,oldDep[2]||0]:isNew?[...r.slice(10,13).map(Number),0]:[0,0,0,0],note:r[header.length-1]};if(!validRecord(item)||[...item.mania,...item.depression].some(x=>!Number.isInteger(x)||x<0||x>3))throw Error((i+2)+'行目の内容が不正です');return item});if(!imported.length)throw Error('有効なデータがありません');const merged=new Map(records.map(r=>[r.date,r]));imported.forEach(r=>merged.set(r.date,r));records=[...merged.values()].sort((a,b)=>b.date.localeCompare(a.date));persist();renderAll();$('message').textContent=imported.length+'件を読み込みました。'}catch(e){alert('CSVを読み込めませんでした。\n'+e.message+'\n既存の記録は変更していません。')}finally{$('import').value=''}};reader.onerror=()=>alert('ファイルを読み込めませんでした。');reader.readAsText(file,'UTF-8')}
-makeRating('mood','mood');makeRating('health','health');buildSymptoms();buildChecklist('maniaRows',maniaItems,'mania');buildChecklist('depressionRows',depressionItems,'depression');resetForm();
-$('save').addEventListener('click',save);$('clear').addEventListener('click',resetForm);$('export').addEventListener('click',exportCSV);$('import').addEventListener('change',e=>{if(e.target.files[0])importCSV(e.target.files[0])});
-document.querySelectorAll('[data-days]').forEach(b=>b.addEventListener('click',()=>{chartDays=Number(b.dataset.days);document.querySelectorAll('[data-days]').forEach(x=>x.classList.toggle('active',x===b));drawChart();drawMentalChart()}));
-window.addEventListener('resize',()=>{drawChart();drawMentalChart();renderMonthlySummary();renderTotalSummary()});
-$('monthSelect')?.addEventListener('change',renderEntries);$('summaryMonth')?.addEventListener('change',renderMonthlySummary);
-$('mainNav')?.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(!b)return;document.querySelectorAll('#mainNav [data-page]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.appPage').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.page));if(b.dataset.page==='monthlyPage'){renderMonthlySummary();drawChart();drawMentalChart()}if(b.dataset.page==='totalPage')renderTotalSummary()});
-// Navigation handlers are registered before rendering so a chart-rendering issue cannot disable page switching.
-renderAll();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+function showAuthMessage(text){$('authMessage').textContent=text}
+
+function showMessage(text){$('message').textContent=text}
+
+async function signUp(){
+
+const email=$('email').value.trim();
+
+const password=$('password').value;
+
+if(!email||password.length<6){
+
+showAuthMessage('メールアドレスと6文字以上のパスワードを入力してね。');
+
+return;
+
+}
+
+const {error}=await db.auth.signUp({
+
+email,password,
+
+options:{emailRedirectTo:redirectUrl}
+
+});
+
+showAuthMessage(error?error.message:'確認メールを送ったよ。メール内のリンクを開いてね。');
+
+}
+
+async function signIn(){
+
+const email=$('email').value.trim();
+
+const password=$('password').value;
+
+const {error}=await db.auth.signInWithPassword({email,password});
+
+showAuthMessage(error?error.message:'ログイン中...');
+
+}
+
+async function resetPassword(){
+
+const email=$('email').value.trim();
+
+if(!email){
+
+showAuthMessage('先にメールアドレスを入力してね。');
+
+return;
+
+}
+
+const {error}=await db.auth.resetPasswordForEmail(email,{
+
+redirectTo:redirectUrl
+
+});
+
+showAuthMessage(error?error.message:'パスワード再設定メールを送ったよ。メールを確認してね。');
+
+}
+
+async function updatePassword(){
+
+const password=$('newPassword').value;
+
+const confirm=$('confirmPassword').value;
+
+if(password.length<6){
+
+$('recoveryMessage').textContent='パスワードは6文字以上にしてね。';
+
+return;
+
+}
+
+if(password!==confirm){
+
+$('recoveryMessage').textContent='確認用パスワードが一致しないよ。';
+
+return;
+
+}
+
+const {error}=await db.auth.updateUser({password});
+
+if(error){
+
+$('recoveryMessage').textContent='変更エラー：'+error.message;
+
+return;
+
+}
+
+$('recoveryMessage').textContent='パスワードを変更したよ！';
+
+$('newPassword').value='';
+
+$('confirmPassword').value='';
+
+}
+
+async function signOut(){
+
+await db.auth.signOut();
+
+}
+
+async function loadBooks(){
+
+const {data,error}=await db.from('books').select('*').order('read_date',{ascending:false});
+
+if(error){
+
+showMessage('読み込みエラー：'+error.message);
+
+return;
+
+}
+
+books=data||[];
+
+updateYearOptions();
+
+renderBooks();
+
+}
+
+function updateUI(session){
+
+currentUser=session?session.user:null;
+
+$('auth').style.display=currentUser?'none':'block';
+
+$('app').style.display=currentUser?'block':'none';
+
+if(currentUser)loadBooks();
+
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+
+if(event==='PASSWORD_RECOVERY'){
+
+$('auth').style.display='none';
+
+$('app').style.display='none';
+
+$('recovery').style.display='block';
+
+return;
+
+}
+
+$('recovery').style.display='none';
+
+updateUI(session);
+
+});
+
+async function initialize(){
+
+const {data:{session}}=await db.auth.getSession();
+
+updateUI(session);
+
+}
+
+function changeDateInput(){
+
+const p=$('precision').value;
+
+const input=$('readDate');
+
+input.type=p==='year'?'number':p==='month'?'month':'date';
+
+input.placeholder=p==='year'?'例：2020':'';
+
+input.min=p==='year'?'1000':'';
+
+input.max=p==='year'?'9999':'';
+
+}
+
+function dateForSave(){return $('readDate').value}
+
+function displayDate(book){
+
+if(!book.read_date)return '日付未登録';
+
+if(book.date_precision==='year')return book.read_date+'年';
+
+if(book.date_precision==='month')return book.read_date.replace('-','年')+'月';
+
+return book.read_date.replaceAll('-','/');
+
+}
+
+function updateYearOptions(){
+
+const select=$('countYear');
+
+const currentYear=String(new Date().getFullYear());
+
+const years=new Set([currentYear]);
+
+books.forEach(b=>{if(b.read_date)years.add(b.read_date.slice(0,4))});
+
+const selected=select.value||currentYear;
+
+select.innerHTML=[...years].sort((a,b)=>b-a).map(y=>`<option value="${y}">${y}年</option>`).join('');
+
+select.value=years.has(selected)?selected:currentYear;
+
+}
+
+function renderBooks(){
+
+const query=$('search').value.trim().toLowerCase();
+
+const year=$('countYear').value;
+
+const annual=books.filter(b=>b.read_date&&b.read_date.startsWith(year));
+
+$('annualCount').textContent=annual.length+'冊';
+
+const filtered=books.filter(b=>
+
+(b.title||'').toLowerCase().includes(query)||
+
+(b.author||'').toLowerCase().includes(query)
+
+);
+
+$('bookCount').textContent=filtered.length+'冊の記録';
+
+$('bookList').innerHTML='';
+
+if(!filtered.length){
+
+$('bookList').innerHTML='<p class="small">登録された本はまだないよ。</p>';
+
+return;
+
+}
+
+filtered.forEach(book=>{
+
+const item=document.createElement('div');
+
+item.className='book';
+
+const img=document.createElement('img');
+
+img.alt='表紙';
+
+img.src=book.cover_url||'';
+
+img.onerror=()=>{img.style.visibility='hidden'};
+
+const info=document.createElement('div');
+
+info.className='book-info';
+
+const title=document.createElement('h3');
+
+title.textContent=book.title||'タイトル未入力';
+
+const author=document.createElement('div');
+
+author.className='small';
+
+author.textContent=book.author||'著者未入力';
+
+const date=document.createElement('div');
+
+date.className='small';
+
+date.textContent=displayDate(book);
+
+const review=document.createElement('p');
+
+review.textContent=book.review||'';
+
+const actions=document.createElement('div');
+
+actions.className='book-actions';
+
+const edit=document.createElement('button');
+
+edit.textContent='編集';
+
+edit.onclick=()=>editBook(book.id);
+
+const del=document.createElement('button');
+
+del.textContent='削除';
+
+del.className='danger';
+
+del.onclick=()=>deleteBook(book.id);
+
+actions.append(edit,del);
+
+info.append(title,author,date,review,actions);
+
+item.append(img,info);
+
+$('bookList').append(item);
+
+});
+
+}
+
+async function saveBook(){
+
+if(!currentUser)return;
+
+const title=$('title').value.trim();
+
+if(!title){showMessage('書名を入力してね。');return;}
+
+const editId=$('editId').value;
+
+const oldBook=editId?books.find(b=>String(b.id)===String(editId)):null;
+
+let coverUrl=oldBook?oldBook.cover_url||'':'';
+
+const file=$('cover').files[0];
+
+if(file){
+
+const ext=file.name.split('.').pop().toLowerCase();
+
+const path=currentUser.id+'/'+Date.now()+'.'+ext;
+
+const {error}=await db.storage.from('book-covers').upload(path,file,{upsert:true});
+
+if(error){showMessage('画像エラー：'+error.message);return;}
+
+const {data}=db.storage.from('book-covers').getPublicUrl(path);
+
+coverUrl=data.publicUrl;
+
+}
+
+const record={
+
+user_id:currentUser.id,
+
+title,
+
+author:$('author').value.trim(),
+
+read_date:dateForSave(),
+
+date_precision:$('precision').value,
+
+review:$('review').value,
+
+cover_url:coverUrl
+
+};
+
+const result=editId
+
+?await db.from('books').update(record).eq('id',editId)
+
+:await db.from('books').insert(record);
+
+if(result.error){showMessage('保存エラー：'+result.error.message);return;}
+
+showMessage('保存したよ！');
+
+resetForm();
+
+await loadBooks();
+
+}
+
+function editBook(id){
+
+const b=books.find(x=>String(x.id)===String(id));
+
+if(!b)return;
+
+$('editId').value=b.id;
+
+$('title').value=b.title||'';
+
+$('author').value=b.author||'';
+
+$('precision').value=b.date_precision||'date';
+
+changeDateInput();
+
+$('readDate').value=b.read_date||'';
+
+$('review').value=b.review||'';
+
+$('coverPreview').textContent=b.cover_url?'表紙画像登録済み（変更しない場合はそのまま）':'';
+
+$('formTitle').textContent='本の情報を編集する';
+
+window.scrollTo({top:0,behavior:'smooth'});
+
+}
+
+async function deleteBook(id){
+
+if(!confirm('この本の記録を削除する？'))return;
+
+const {error}=await db.from('books').delete().eq('id',id);
+
+if(error){alert('削除エラー：'+error.message);return;}
+
+await loadBooks();
+
+}
+
+function resetForm(){
+
+$('editId').value='';
+
+$('title').value='';
+
+$('author').value='';
+
+$('precision').value='date';
+
+changeDateInput();
+
+$('readDate').value='';
+
+$('review').value='';
+
+$('cover').value='';
+
+$('coverPreview').textContent='';
+
+$('formTitle').textContent='本を登録する';
+
+showMessage('');
+
+}
+
+changeDateInput();
+
+initialize();
+
 </script>
-</body></html>
+
+</body>
+
+</html>
