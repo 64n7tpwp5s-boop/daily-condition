@@ -1,5 +1,3 @@
-
-
 <!doctype html>
 
 <html lang="ja">
@@ -184,6 +182,8 @@ function fillMonthSelects(){const months=[...new Set(records.map(r=>r.date.slice
 
 function renderStats(){const root=$('symptomStats');root.innerHTML='';symptoms.forEach((s,i)=>{const n=records.filter(r=>r.symptoms[i]>0).length;root.append(statBox(n,s+'の日'))})}
 
+/* グラフは曲線補間を使わず、記録点を直線で結ぶ */
+
 function drawSmoothLine(ctx,pts,color){
 
  if(!pts.length)return;
@@ -192,15 +192,7 @@ function drawSmoothLine(ctx,pts,color){
 
  ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
 
- for(let i=1;i<pts.length;i++){
-
-  const prev=pts[i-1],cur=pts[i],mx=(prev.x+cur.x)/2,my=(prev.y+cur.y)/2;
-
-  ctx.quadraticCurveTo(prev.x,prev.y,mx,my);
-
-  if(i===pts.length-1)ctx.quadraticCurveTo(cur.x,cur.y,cur.x,cur.y);
-
- }
+ for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);
 
  ctx.stroke();
 
@@ -234,7 +226,9 @@ function drawChart(){
 
   const flush=()=>{drawSmoothLine(ctx,segment,color);segment=[]};
 
-  days.forEach((date,i)=>{const r=map.get(date),v=r?Number(r[key]):0;if(v>=1&&v<=5)segment.push({x:p.l+i*cw/(days.length-1),y:p.t+ch-(v-1)*ch/4});else flush()});flush();
+  days.forEach((date,i)=>{const r=map.get(date),v=r?Number(r[key]):0;if(v>=1&&v<=5)segment.push({x:p.l+i*cw/(days.length-1),y:p.t+ch-(v-1)*ch/4});else flush()});
+
+  flush();
 
  });
 
@@ -248,39 +242,51 @@ function mentalAverage(r,key){const vals=(r[key]||[0,0,0,0]).slice(0,4).map(Numb
 
 function drawMentalChart(){
 
- try {
+ try{
 
- const c=$('mentalChart');if(!c)return;
+  const c=$('mentalChart');if(!c)return;
 
- const rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(280,Math.floor(rect.width||700)),h=190;
+  const rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(280,Math.floor(rect.width||700)),h=190;
 
- c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
 
- const p={l:30,r:12,t:12,b:25},cw=w-p.l-p.r,ch=h-p.t-p.b;
+  const p={l:30,r:12,t:12,b:25},cw=w-p.l-p.r,ch=h-p.t-p.b;
 
- ctx.font='11px sans-serif';ctx.strokeStyle='#e3e9e5';ctx.fillStyle='#718078';
+  ctx.font='11px sans-serif';ctx.strokeStyle='#e3e9e5';ctx.fillStyle='#718078';
 
- for(let n=0;n<=3;n++){const y=p.t+ch-n*ch/3;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();ctx.fillText(String(n),10,y+4)}
+  for(let n=0;n<=3;n++){const y=p.t+ch-n*ch/3;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();ctx.fillText(String(n),10,y+4)}
 
- const end=new Date(today()+'T00:00:00'),days=[];
+  const end=new Date(today()+'T00:00:00'),days=[];
 
- for(let i=chartDays-1;i>=0;i--){const d=new Date(end);d.setDate(d.getDate()-i);days.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)}
+  for(let i=chartDays-1;i>=0;i--){const d=new Date(end);d.setDate(d.getDate()-i);days.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)}
 
- const map=new Map(records.map(r=>[r.date,r]));
+  const map=new Map(records.map(r=>[r.date,r]));
 
- [['mania','#8b65b5'],['depression','#4d83a8']].forEach(([key,color])=>{
+  [['mania','#8b65b5'],['depression','#4d83a8']].forEach(([key,color])=>{
 
-  const pts=[];days.forEach((date,i)=>{const r=map.get(date);if(r)pts.push({x:p.l+i*cw/(days.length-1),y:p.t+ch-mentalAverage(r,key)*ch/3})});
+   let segment=[];
 
-  drawSmoothLine(ctx,pts,color);
+   const flush=()=>{drawSmoothLine(ctx,segment,color);segment=[]};
 
- });
+   days.forEach((date,i)=>{
 
- ctx.fillStyle='#718078';ctx.font='10px sans-serif';
+    const r=map.get(date);
 
- [...new Set([0,Math.floor((days.length-1)/2),days.length-1])].forEach(i=>ctx.fillText(days[i].slice(5),Math.max(0,Math.min(w-34,p.l+i*cw/(days.length-1)-15)),h-5));
+    if(r)segment.push({x:p.l+i*cw/(days.length-1),y:p.t+ch-mentalAverage(r,key)*ch/3});
 
- } catch(err) { console.warn('躁・鬱グラフの描画をスキップしました',err); }
+    else flush();
+
+   });
+
+   flush();
+
+  });
+
+  ctx.fillStyle='#718078';ctx.font='10px sans-serif';
+
+  [...new Set([0,Math.floor((days.length-1)/2),days.length-1])].forEach(i=>ctx.fillText(days[i].slice(5),Math.max(0,Math.min(w-34,p.l+i*cw/(days.length-1)-15)),h-5));
+
+ }catch(err){console.warn('躁・鬱グラフの描画をスキップしました',err)}
 
 }
 
@@ -298,25 +304,99 @@ function drawMonthlySeriesChart(canvasId,items){
 
  for(let n=1;n<=5;n++){const y=p.t+ch-(n-1)*ch/4;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();ctx.fillText(String(n),7,y+4)}
 
+ const month=items.length?items[0].date.slice(0,7):today().slice(0,7);
+
+ const [year,monthNum]=month.split('-').map(Number);
+
+ const daysInMonth=new Date(year,monthNum,0).getDate();
+
  [['mood','#355d4d'],['health','#d18b45']].forEach(([key,color])=>{
 
-  const pts=items.map((r,i)=>({x:p.l+(items.length<2?cw/2:i*cw/(items.length-1)),y:p.t+ch-(Number(r[key])-1)*ch/4}));
+  let segment=[],previousDay=null;
 
-  drawSmoothLine(ctx,pts,color);
+  const flush=()=>{drawSmoothLine(ctx,segment,color);segment=[];previousDay=null};
+
+  items.forEach(r=>{
+
+   const day=Number(r.date.slice(8,10));
+
+   if(previousDay!==null&&day!==previousDay+1)flush();
+
+   const value=Number(r[key]);
+
+   if(value>=1&&value<=5){
+
+    const x=p.l+(day-1)*cw/(daysInMonth-1);
+
+    segment.push({x,y:p.t+ch-(value-1)*ch/4});
+
+    previousDay=day;
+
+   }else flush();
+
+  });
+
+  flush();
 
  });
 
  ctx.fillStyle='#718078';ctx.font='10px sans-serif';
 
- if(items.length){[...new Set([0,Math.floor((items.length-1)/2),items.length-1])].forEach(i=>ctx.fillText(items[i].date.slice(8),Math.max(0,Math.min(w-24,p.l+(items.length<2?cw/2:i*cw/(items.length-1))-8)),h-5))}
+ [1,Math.ceil(daysInMonth/2),daysInMonth].forEach(day=>{
+
+  const x=p.l+(day-1)*cw/(daysInMonth-1);
+
+  ctx.fillText(String(day).padStart(2,'0'),Math.max(0,Math.min(w-24,x-8)),h-5);
+
+ });
 
 }
 
-function renderMonthlySummary(){const month=$('summaryMonth')?.value||today().slice(0,7),items=records.filter(r=>r.date.slice(0,7)===month).sort((a,b)=>a.date.localeCompare(b.date));const stats=$('monthlyStats');if(stats){stats.innerHTML='';stats.append(statBox(items.length,'記録日数'),statBox(average(items,'mood'),'気分平均'),statBox(average(items,'health'),'体調平均'))}const symptomsRoot=$('monthlySymptoms');if(symptomsRoot){symptomsRoot.innerHTML='';symptoms.forEach((name,i)=>symptomsRoot.append(statBox(items.filter(r=>r.symptoms[i]>0).length,name+'の発生日数')));symptomsRoot.append(statBox(items.filter(r=>(r.mania||[]).some(v=>v>0)).length,'躁チェック該当日'),statBox(items.filter(r=>(r.depression||[]).some(v=>v>0)).length,'鬱チェック該当日'))}const weeks={};items.forEach(r=>{const wk=Math.floor((Number(r.date.slice(8,10))-1)/7)+1;(weeks[wk]??=[]).push(r)});const wr=$('weeklySummary');if(wr){wr.innerHTML='';if(!items.length)wr.textContent='この月の記録はありません。';else Object.entries(weeks).forEach(([wk,rs])=>{const line=document.createElement('div');line.style.padding='5px 0';line.textContent=`第${wk}週：気分 ${average(rs,'mood')} / 体調 ${average(rs,'health')}（${rs.length}日）`;wr.append(line)})}drawMonthlySeriesChart('monthChart',items)}
+function renderMonthlySummary(){
+
+ const month=$('summaryMonth')?.value||today().slice(0,7),items=records.filter(r=>r.date.slice(0,7)===month).sort((a,b)=>a.date.localeCompare(b.date));
+
+ const stats=$('monthlyStats');
+
+ if(stats){stats.innerHTML='';stats.append(statBox(items.length,'記録日数'),statBox(average(items,'mood'),'気分平均'),statBox(average(items,'health'),'体調平均'))}
+
+ const symptomsRoot=$('monthlySymptoms');
+
+ if(symptomsRoot){
+
+  symptomsRoot.innerHTML='';
+
+  symptoms.forEach((name,i)=>symptomsRoot.append(statBox(items.filter(r=>r.symptoms[i]>0).length,name+'の発生日数')));
+
+  symptomsRoot.append(statBox(items.filter(r=>(r.mania||[]).some(v=>v>0)).length,'躁チェック該当日'),statBox(items.filter(r=>(r.depression||[]).some(v=>v>0)).length,'鬱チェック該当日'));
+
+ }
+
+ const weeks={};
+
+ items.forEach(r=>{const wk=Math.floor((Number(r.date.slice(8,10))-1)/7)+1;(weeks[wk]??=[]).push(r)});
+
+ const wr=$('weeklySummary');
+
+ if(wr){
+
+  wr.innerHTML='';
+
+  if(!items.length)wr.textContent='この月の記録はありません。';
+
+  else Object.entries(weeks).forEach(([wk,rs])=>{const line=document.createElement('div');line.style.padding='5px 0';line.textContent=`第${wk}週：気分 ${average(rs,'mood')} / 体調 ${average(rs,'health')}（${rs.length}日）`;wr.append(line)});
+
+ }
+
+ drawMonthlySeriesChart('monthChart',items);
+
+}
 
 function renderTotalSummary(){
 
- const stats=$('totalStats');if(stats){stats.innerHTML='';stats.append(statBox(records.length,'総記録日数'),statBox(average(records,'mood'),'累計 気分平均'),statBox(average(records,'health'),'累計 体調平均'),statBox(records.filter(r=>(r.mania||[]).some(v=>v>0)).length,'躁チェック該当日'),statBox(records.filter(r=>(r.depression||[]).some(v=>v>0)).length,'鬱チェック該当日'))}
+ const stats=$('totalStats');
+
+ if(stats){stats.innerHTML='';stats.append(statBox(records.length,'総記録日数'),statBox(average(records,'mood'),'累計 気分平均'),statBox(average(records,'health'),'累計 体調平均'),statBox(records.filter(r=>(r.mania||[]).some(v=>v>0)).length,'躁チェック該当日'),statBox(records.filter(r=>(r.depression||[]).some(v=>v>0)).length,'鬱チェック該当日'))}
 
  const root=$('totalAnalysis');if(!root)return;root.innerHTML='';
 
@@ -354,7 +434,7 @@ function exportCSV(){const header=['date','mood','health','headache','irritabili
 
 function parseCSV(text){text=text.replace(/^\uFEFF/,'');const rows=[];let row=[],field='',quoted=false;for(let i=0;i<text.length;i++){const ch=text[i];if(quoted){if(ch==='"'){if(text[i+1]==='"'){field+='"';i++}else quoted=false}else field+=ch}else{if(ch==='"'){if(field.length)throw Error('不正な引用符があります');quoted=true}else if(ch===','){row.push(field);field=''}else if(ch==='\n'){row.push(field);field='';if(row.some(x=>x!==''))rows.push(row);row=[]}else if(ch==='\r'){if(text[i+1]==='\n')i++;row.push(field);field='';if(row.some(x=>x!==''))rows.push(row);row=[]}else field+=ch}}if(quoted)throw Error('CSVの引用符が閉じていません');row.push(field);if(row.some(x=>x!==''))rows.push(row);return rows}
 
-function importCSV(file){const reader=new FileReader();reader.onload=()=>{try{const rows=parseCSV(String(reader.result));if(rows.length<2)throw Error('読み込めるデータ行がありません');const header=rows[0].map(x=>x.trim()),oldHeader=['date','mood','health','headache','irritability','fatigue','note'],legacyHeader=['date','mood','health','headache','irritability','fatigue','mania1','mania2','mania3','mania4','depression1','depression2','depression3','depression4','note'],newHeader=['date','mood','health','headache','irritability','fatigue','mania1','mania2','mania3','mania4','depression1','depression2','depression3','note'];const isOld=header.length===7&&oldHeader.every((x,i)=>header[i]===x),isLegacy=header.length===15&&legacyHeader.every((x,i)=>header[i]===x),isNew=header.length===14&&newHeader.every((x,i)=>header[i]===x);if(!isOld&&!isLegacy&&!isNew)throw Error('CSVの形式が異なります');const imported=rows.slice(1).map((r,i)=>{if(r.length!==header.length)throw Error((i+2)+'行目の列数が一致しません');const oldDep=isLegacy?r.slice(10,14).map(Number):[];const item={date:r[0],mood:Number(r[1]),health:Number(r[2]),symptoms:r.slice(3,6).map(Number),mania:(isLegacy||isNew)?r.slice(6,10).map(Number):[0,0,0,0],depression:isLegacy?[oldDep[3]||0,0,oldDep[1]||0,oldDep[2]||0]:isNew?[...r.slice(10,13).map(Number),0]:[0,0,0,0],note:r[header.length-1]};if(!validRecord(item)||[...item.mania,...item.depression].some(x=>!Number.isInteger(x)||x<0||x>3))throw Error((i+2)+'行目の内容が不正です');return item});if(!imported.length)throw Error('有効なデータがありません');const merged=new Map(records.map(r=>[r.date,r]));imported.forEach(r=>merged.set(r.date,r));records=[...merged.values()].sort((a,b)=>b.date.localeCompare(a.date));persist();renderAll();$('message').textContent=imported.length+'件を読み込みました。'}catch(e){alert('CSVを読み込めませんでした。\n'+e.message+'\n既存の記録は変更していません。')}finally{$('import').value=''}};reader.onerror=()=>alert('ファイルを読み込めませんでした。');reader.readAsText(file,'UTF-8')}
+function importCSV(file){const reader=new FileReader();reader.onload=()=>{try{const rows=parseCSV(String(reader.result));if(rows.length<2)throw Error('読み込めるデータ行がありません');const header=rows[0].map(x=>x.trim()),oldHeader=['date','mood','health','headache','irritability','fatigue','note'],legacyHeader=['date','mood','health','headache','irritability','fatigue','mania1','mania2','mania3','mania4','depression1','depression2','depression3','depression4','note'],newHeader=['date','mood','health','headache','irritability','fatigue','mania1','mania2','mania3','mania4','depression1','depression2','depression3'];const isOld=header.length===7&&oldHeader.every((x,i)=>header[i]===x),isLegacy=header.length===15&&legacyHeader.every((x,i)=>header[i]===x),isNew=header.length===14&&newHeader.every((x,i)=>header[i]===x);if(!isOld&&!isLegacy&&!isNew)throw Error('CSVの形式が異なります');const imported=rows.slice(1).map((r,i)=>{if(r.length!==header.length)throw Error((i+2)+'行目の列数が一致しません');const oldDep=isLegacy?r.slice(10,14).map(Number):[];const item={date:r[0],mood:Number(r[1]),health:Number(r[2]),symptoms:r.slice(3,6).map(Number),mania:(isLegacy||isNew)?r.slice(6,10).map(Number):[0,0,0,0],depression:isLegacy?[oldDep[3]||0,0,oldDep[1]||0,oldDep[2]||0]:isNew?[...r.slice(10,13).map(Number),0]:[0,0,0,0],note:r[header.length-1]};if(!validRecord(item)||[...item.mania,...item.depression].some(x=>!Number.isInteger(x)||x<0||x>3))throw Error((i+2)+'行目の内容が不正です');return item});if(!imported.length)throw Error('有効なデータがありません');const merged=new Map(records.map(r=>[r.date,r]));imported.forEach(r=>merged.set(r.date,r));records=[...merged.values()].sort((a,b)=>b.date.localeCompare(a.date));persist();renderAll();$('message').textContent=imported.length+'件を読み込みました。'}catch(e){alert('CSVを読み込めませんでした。\n'+e.message+'\n既存の記録は変更していません。')}finally{$('import').value=''}};reader.onerror=()=>alert('ファイルを読み込めませんでした。');reader.readAsText(file,'UTF-8')}
 
 makeRating('mood','mood');makeRating('health','health');buildSymptoms();buildChecklist('maniaRows',maniaItems,'mania');buildChecklist('depressionRows',depressionItems,'depression');resetForm();
 
@@ -368,12 +448,12 @@ $('monthSelect')?.addEventListener('change',renderEntries);$('summaryMonth')?.ad
 
 $('mainNav')?.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(!b)return;document.querySelectorAll('#mainNav [data-page]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.appPage').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.page));if(b.dataset.page==='monthlyPage'){renderMonthlySummary();drawChart();drawMentalChart()}if(b.dataset.page==='totalPage')renderTotalSummary()});
 
-// Navigation handlers are registered before rendering so a chart-rendering issue cannot disable page switching.
-
 renderAll();
 
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
 </script>
 
-</body></html>
+</body>
+
+</html>
